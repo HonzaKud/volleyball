@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mockup — Volejbal Skóre</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, sans-serif;
+    background: #1a1a2e;
+    color: #fff;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px;
+  }
+  h1 {
+    font-size: 1.4rem;
+    margin-bottom: 16px;
+    text-align: center;
+    opacity: 0.9;
+  }
+  .sets-bar {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 24px;
+    margin-bottom: 16px;
+    font-size: 1rem;
+    width: 100%;
+    max-width: 500px;
+  }
+  .set-score {
+    font-size: 1.4rem;
+    font-weight: 800;
+    padding: 4px 16px;
+    border-radius: 8px;
+  }
+  .set-a { background: #1e3a5f; color: #2980b9; }
+  .set-b { background: #5f1e1e; color: #c0392b; }
+  .set-label { opacity: 0.5; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; }
+  .court {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    width: 100%;
+    max-width: 500px;
+  }
+  .team {
+    border-radius: 16px;
+    padding: 20px 16px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .team-a { background: #1e3a5f; border: 2px solid #2980b9; }
+  .team-b { background: #5f1e1e; border: 2px solid #c0392b; }
+  .team-name {
+    font-size: 1.1rem;
+    font-weight: 600;
+    padding: 6px 8px;
+    background: rgba(255,255,255,0.1);
+    border: 1px dashed rgba(255,255,255,0.3);
+    border-radius: 8px;
+    color: #fff;
+    text-align: center;
+  }
+  .serving-badge {
+    font-size: 0.85rem;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: #f39c12;
+    color: #1a1a2e;
+    font-weight: 700;
+    align-self: center;
+  }
+  .serving-placeholder {
+    font-size: 0.85rem;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: transparent;
+    color: transparent;
+    align-self: center;
+  }
+  .score {
+    font-size: 4rem;
+    font-weight: 800;
+    line-height: 1;
+  }
+  .btn-row {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+  }
+  .btn {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 10px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    min-width: 56px;
+    min-height: 48px;
+  }
+  .btn-plus { background: #27ae60; color: #fff; }
+  .btn-minus { background: #7f8c8d; color: #fff; }
+  .section-label {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    opacity: 0.6;
+    margin-top: 4px;
+  }
+  .fault-count {
+    font-size: 1.8rem;
+    font-weight: 700;
+  }
+  .bottom-bar {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .end-set-row {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+  }
+  .btn-end-set {
+    padding: 12px 16px;
+    border: 2px solid;
+    background: transparent;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    min-height: 48px;
+    flex: 1;
+    max-width: 220px;
+  }
+  .btn-end-set-a { border-color: #2980b9; color: #2980b9; }
+  .btn-end-set-b { border-color: #c0392b; color: #c0392b; }
+  .reset-row {
+    display: flex;
+    justify-content: center;
+  }
+  .btn-reset {
+    padding: 14px 32px;
+    border: 2px solid #e74c3c;
+    background: transparent;
+    color: #e74c3c;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    min-height: 48px;
+  }
+  .note {
+    margin-top: 24px;
+    max-width: 500px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 12px;
+    padding: 16px;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    opacity: 0.7;
+  }
+  .note strong { opacity: 1; }
+</style>
+</head>
+<body>
+
+<h1>&#127952; Volejbal Skóre</h1>
+
+<!-- Počítadlo setů -->
+<div class="sets-bar">
+  <div class="set-score set-a">2</div>
+  <div class="set-label">Sety</div>
+  <div class="set-score set-b">1</div>
+</div>
+
+<div class="court">
+  <!-- Tým A -->
+  <div class="team team-a">
+    <div class="team-name">Sokol &#9998;</div>
+    <div class="serving-badge">&#127952; Servis</div>
+    <div class="score">12</div>
+    <div class="btn-row">
+      <button class="btn btn-plus">+1</button>
+      <button class="btn btn-minus">-1</button>
+    </div>
+    <div class="section-label">Zkažené servisy</div>
+    <div class="fault-count">3</div>
+    <div class="btn-row">
+      <button class="btn btn-plus">+1</button>
+      <button class="btn btn-minus">-1</button>
+    </div>
+  </div>
+
+  <!-- Tým B -->
+  <div class="team team-b">
+    <div class="team-name">Slavie &#9998;</div>
+    <div class="serving-placeholder">.</div>
+    <div class="score">9</div>
+    <div class="btn-row">
+      <button class="btn btn-plus">+1</button>
+      <button class="btn btn-minus">-1</button>
+    </div>
+    <div class="section-label">Zkažené servisy</div>
+    <div class="fault-count">2</div>
+    <div class="btn-row">
+      <button class="btn btn-plus">+1</button>
+      <button class="btn btn-minus">-1</button>
+    </div>
+  </div>
+
+  <!-- Spodní lišta -->
+  <div class="bottom-bar">
+    <div class="end-set-row">
+      <button class="btn-end-set btn-end-set-a">Set pro Sokol</button>
+      <button class="btn-end-set btn-end-set-b">Set pro Slavie</button>
+    </div>
+    <div class="reset-row">
+      <button class="btn-reset">&#128260; Reset set</button>
+    </div>
+  </div>
+</div>
+
+<div class="note">
+  <strong>Popis mockupu:</strong><br>
+  &#8226; Nahoře: počítadlo vyhraných setů (2:1)<br>
+  &#8226; Názvy týmů editovatelné (ikona tužky)<br>
+  &#8226; Žlutý badge ukazuje, kdo podává (side-out automatika)<br>
+  &#8226; Velká čísla = skóre, menší = zkažené servisy<br>
+  &#8226; &quot;Set pro X&quot; = předčasné ukončení setu (s potvrzením), přičte set a prohodí strany<br>
+  &#8226; Reset = vynuluje skóre bez přičtení setu<br>
+  &#8226; Po každém ukončení setu se týmy vizuálně prohodí (simulace výměny stran)
+</div>
+
+</body>
+</html>

@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Volejbal — Počítadlo skóre</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #1a1a2e;
+    color: #eee;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* ── Header ── */
+  .header {
+    text-align: center;
+    padding: 12px 8px 4px;
+    font-size: 0.85rem;
+    color: #888;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* ── Sets bar ── */
+  .sets-bar {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 18px;
+    padding: 6px 0 10px;
+    font-size: 1.1rem;
+  }
+  .sets-bar .set-score {
+    font-weight: 700;
+    font-size: 1.3rem;
+  }
+
+  /* ── Main board ── */
+  .board {
+    display: flex;
+    flex: 1;
+    gap: 6px;
+    padding: 0 6px;
+    min-height: 0;
+  }
+
+  /* ── Team panel ── */
+  .team {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border-radius: 16px;
+    padding: 12px 6px 16px;
+    position: relative;
+    transition: background 0.3s;
+  }
+  .team.blue { background: #16213e; }
+  .team.red  { background: #2e1a1a; }
+
+  /* Serve indicator */
+  .serve-badge {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    font-size: 1.4rem;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .team.serving .serve-badge { opacity: 1; }
+  .team.serving.blue { background: #1b2a50; box-shadow: inset 0 0 30px rgba(59,130,246,0.15); }
+  .team.serving.red  { background: #3a2020; box-shadow: inset 0 0 30px rgba(239,68,68,0.15); }
+
+  /* Team name */
+  .team-name {
+    font-size: 1rem;
+    font-weight: 600;
+    background: none;
+    border: none;
+    color: inherit;
+    text-align: center;
+    width: 100%;
+    padding: 4px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .team-name:focus {
+    outline: 2px solid #555;
+    background: rgba(255,255,255,0.08);
+  }
+  .team.blue .team-name { color: #60a5fa; }
+  .team.red  .team-name { color: #f87171; }
+
+  /* Score */
+  .score {
+    font-size: 5rem;
+    font-weight: 800;
+    line-height: 1;
+    margin: 8px 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .team.blue .score { color: #3b82f6; }
+  .team.red  .score { color: #ef4444; }
+
+  /* Buttons */
+  .btn-row {
+    display: flex;
+    gap: 8px;
+    margin: 6px 0;
+  }
+  .btn {
+    border: none;
+    border-radius: 12px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 14px 22px;
+    min-width: 56px;
+    min-height: 52px;
+    transition: transform 0.1s, background 0.2s;
+    color: #fff;
+  }
+  .btn:active { transform: scale(0.93); }
+
+  .team.blue .btn.plus  { background: #2563eb; }
+  .team.blue .btn.minus { background: #1e3a5f; }
+  .team.red  .btn.plus  { background: #dc2626; }
+  .team.red  .btn.minus { background: #5f1e1e; }
+
+  /* Faults */
+  .faults-section {
+    margin-top: auto;
+    text-align: center;
+    padding-top: 8px;
+  }
+  .faults-label {
+    font-size: 0.75rem;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 2px;
+  }
+  .faults-value {
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin: 2px 0 4px;
+  }
+  .faults-btns {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+  }
+  .btn-sm {
+    border: none;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 8px 16px;
+    min-width: 42px;
+    min-height: 40px;
+    transition: transform 0.1s;
+    color: #fff;
+  }
+  .btn-sm:active { transform: scale(0.93); }
+  .btn-sm:disabled { opacity: 0.25; cursor: not-allowed; transform: none; }
+
+  .team.blue .btn-sm.plus  { background: #1d4ed8; }
+  .team.blue .btn-sm.minus { background: #1e3a5f; }
+  .team.red  .btn-sm.plus  { background: #b91c1c; }
+  .team.red  .btn-sm.minus { background: #5f1e1e; }
+
+  /* ── Controls ── */
+  .controls {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 10px 6px;
+  }
+  .controls-row {
+    display: flex;
+    gap: 8px;
+  }
+  .ctrl-btn {
+    flex: 1;
+    border: none;
+    border-radius: 12px;
+    padding: 14px 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.1s;
+    min-height: 48px;
+  }
+  .ctrl-btn:active { transform: scale(0.95); }
+
+  .ctrl-btn.set-a   { background: #1e40af; color: #93bbfd; }
+  .ctrl-btn.set-b   { background: #991b1b; color: #fca5a5; }
+  .ctrl-btn.serve   { background: #374151; color: #d1d5db; }
+  .ctrl-btn.reset   { background: #292524; color: #a8a29e; }
+
+  /* ── Statistics ── */
+  .stats {
+    padding: 8px 10px 16px;
+  }
+  .stats-title {
+    font-size: 0.8rem;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    text-align: center;
+    margin-bottom: 6px;
+  }
+  .stats-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+  }
+  .stats-table th {
+    color: #888;
+    font-weight: 600;
+    padding: 4px 6px;
+    text-align: center;
+    border-bottom: 1px solid #333;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+  }
+  .stats-table td {
+    padding: 4px 6px;
+    text-align: center;
+    border-bottom: 1px solid #222;
+  }
+  .stats-table .team-a-col { color: #60a5fa; }
+  .stats-table .team-b-col { color: #f87171; }
+  .stats-table .set-label { color: #aaa; font-weight: 600; }
+  .stats-empty {
+    text-align: center;
+    color: #555;
+    font-size: 0.8rem;
+    padding: 8px;
+  }
+  .stats-table .totals-row td {
+    border-top: 2px solid #444;
+    font-weight: 700;
+    padding-top: 6px;
+  }
+
+  /* ── Responsive tweaks ── */
+  @media (min-width: 500px) {
+    .score { font-size: 6rem; }
+    .team-name { font-size: 1.2rem; }
+    .btn { padding: 16px 28px; font-size: 1.2rem; }
+  }
+
+  @media (min-width: 700px) {
+    .board { padding: 0 24px; gap: 12px; }
+    .score { font-size: 8rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">Volejbal</div>
+
+<div class="sets-bar">
+  <span class="set-score" id="setsA">0</span>
+  <span>SETY</span>
+  <span class="set-score" id="setsB">0</span>
+</div>
+
+<div class="board" id="board"></div>
+
+<div class="controls">
+  <div class="controls-row">
+    <button class="ctrl-btn set-a" id="btnSetA" onclick="winSet(0)">Set pro Tým A</button>
+    <button class="ctrl-btn set-b" id="btnSetB" onclick="winSet(1)">Set pro Tým B</button>
+  </div>
+  <div class="controls-row">
+    <button class="ctrl-btn serve" onclick="toggleServe()">⇄ Přepnout servis</button>
+    <button class="ctrl-btn reset" onclick="resetSet()">↺ Reset set</button>
+  </div>
+</div>
+
+<div class="stats" id="stats"></div>
+
+<script>
+// ── State ──
+const state = {
+  names: ['Tým A', 'Tým B'],
+  score: [0, 0],
+  faults: [0, 0],
+  sets: [0, 0],
+  serving: 0,        // logical team index: 0=A, 1=B
+  swapped: false,
+  firstServer: 0,    // who served first in current set (for alternating)
+  history: []        // [{score: [a,b], faults: [a,b], winner: 0|1}, ...]
+};
+
+// Map visual position (0=left, 1=right) to logical team (0=A, 1=B)
+function logical(pos) {
+  return state.swapped ? 1 - pos : pos;
+}
+
+// ── Render ──
+function render() {
+  const board = document.getElementById('board');
+  board.innerHTML = '';
+
+  for (let pos = 0; pos < 2; pos++) {
+    const t = logical(pos);
+    const color = pos === 0 ? 'blue' : 'red';
+    const isServing = state.serving === t;
+
+    const panel = document.createElement('div');
+    panel.className = `team ${color}${isServing ? ' serving' : ''}`;
+    panel.innerHTML = `
+      <span class="serve-badge">🏐</span>
+      <input class="team-name" value="${esc(state.names[t])}" data-team="${t}"
+             onfocus="this.select()"
+             onchange="nameChange(this)">
+      <div class="score">${state.score[t]}</div>
+      <div class="btn-row">
+        <button class="btn plus"  onclick="addPoint(${t})">+1</button>
+        <button class="btn minus" onclick="subPoint(${t})">−1</button>
+      </div>
+      <div class="faults-section">
+        <div class="faults-label">Zkažené servisy</div>
+        <div class="faults-value">${state.faults[t]}</div>
+        <div class="faults-btns">
+          <button class="btn-sm plus"  onclick="addFault(${t})" ${isServing ? '' : 'disabled'}>+1</button>
+          <button class="btn-sm minus" onclick="subFault(${t})">−1</button>
+        </div>
+      </div>
+    `;
+    board.appendChild(panel);
+  }
+
+  document.getElementById('setsA').textContent = state.sets[logical(0)];
+  document.getElementById('setsB').textContent = state.sets[logical(1)];
+
+  document.getElementById('btnSetA').textContent = `Set pro ${state.names[logical(0)]}`;
+  document.getElementById('btnSetB').textContent = `Set pro ${state.names[logical(1)]}`;
+
+  renderStats();
+}
+
+function renderStats() {
+  const el = document.getElementById('stats');
+  const h = state.history;
+
+  if (h.length === 0 && state.score[0] === 0 && state.score[1] === 0) {
+    el.innerHTML = '';
+    return;
+  }
+
+  const allSets = [...h];
+  // Include current set if in progress
+  const currentInProgress = state.score[0] > 0 || state.score[1] > 0 || state.faults[0] > 0 || state.faults[1] > 0;
+  if (currentInProgress) {
+    allSets.push({ score: [...state.score], faults: [...state.faults], winner: null });
+  }
+
+  if (allSets.length === 0) { el.innerHTML = ''; return; }
+
+  let rows = '';
+  let totalScore = [0, 0], totalFaults = [0, 0];
+
+  allSets.forEach((s, i) => {
+    const label = s.winner !== null ? `Set ${i + 1}` : 'Aktuální';
+    const winA = s.winner === 0 ? ' ★' : '';
+    const winB = s.winner === 1 ? ' ★' : '';
+    rows += `<tr>
+      <td class="set-label">${label}</td>
+      <td class="team-a-col">${s.score[0]}${winA}</td>
+      <td class="team-b-col">${s.score[1]}${winB}</td>
+      <td class="team-a-col">${s.faults[0]}</td>
+      <td class="team-b-col">${s.faults[1]}</td>
+    </tr>`;
+    totalScore[0] += s.score[0]; totalScore[1] += s.score[1];
+    totalFaults[0] += s.faults[0]; totalFaults[1] += s.faults[1];
+  });
+
+  if (allSets.length > 1) {
+    rows += `<tr class="totals-row">
+      <td class="set-label">Celkem</td>
+      <td class="team-a-col">${totalScore[0]}</td>
+      <td class="team-b-col">${totalScore[1]}</td>
+      <td class="team-a-col">${totalFaults[0]}</td>
+      <td class="team-b-col">${totalFaults[1]}</td>
+    </tr>`;
+  }
+
+  el.innerHTML = `
+    <div class="stats-title">Statistiky</div>
+    <table class="stats-table">
+      <thead><tr>
+        <th></th>
+        <th class="team-a-col">${esc(state.names[0])}</th>
+        <th class="team-b-col">${esc(state.names[1])}</th>
+        <th class="team-a-col">ZS</th>
+        <th class="team-b-col">ZS</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+  `;
+}
+
+function esc(s) {
+  return s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ── Actions ──
+function nameChange(input) {
+  state.names[parseInt(input.dataset.team)] = input.value || 'Tým';
+  render();
+}
+
+function addPoint(team) {
+  state.score[team]++;
+  // Rally-point: if receiving team scores → serve switches (side-out)
+  if (state.serving !== team) {
+    state.serving = team;
+  }
+  render();
+}
+
+function subPoint(team) {
+  if (state.score[team] > 0) state.score[team]--;
+  // Odečtení bodu neovlivňuje servis (nelze zpětně určit)
+  render();
+}
+
+function addFault(team) {
+  // Zkažený servis = bod pro soupeře + přechod servisu
+  const opponent = 1 - team;
+  state.faults[team]++;
+  state.score[opponent]++;
+  // Servis přechází na soupeře (podávající tým skazil)
+  if (state.serving === team) {
+    state.serving = opponent;
+  }
+  render();
+}
+
+function subFault(team) {
+  if (state.faults[team] > 0) {
+    state.faults[team]--;
+    // Odečteme i bod soupeři, který byl automaticky přidán
+    const opponent = 1 - team;
+    if (state.score[opponent] > 0) state.score[opponent]--;
+  }
+  render();
+}
+
+function toggleServe() {
+  state.serving = 1 - state.serving;
+  render();
+}
+
+function winSet(pos) {
+  const winner = logical(pos);
+  const winnerName = state.names[winner];
+
+  if (!confirm(`Přidělit set týmu ${winnerName}?`)) return;
+
+  // Save set to history
+  state.history.push({
+    score: [...state.score],
+    faults: [...state.faults],
+    winner: winner
+  });
+
+  state.sets[winner]++;
+  state.score = [0, 0];
+  state.faults = [0, 0];
+  state.swapped = !state.swapped;
+
+  // Next set: team that did NOT serve first in previous set now serves first
+  state.serving = 1 - state.firstServer;
+  state.firstServer = state.serving;
+
+  render();
+}
+
+function resetSet() {
+  if (!confirm('Resetovat aktuální set? (Skóre a zkažené servisy se vynulují)')) return;
+  state.score = [0, 0];
+  state.faults = [0, 0];
+  // Reset neprohodí strany ani servis — jen korekce
+  render();
+}
+
+// ── Init ──
+render();
+</script>
+</body>
+</html>
